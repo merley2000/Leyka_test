@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Territo - Jeu de Stratégie</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Menu Principal -->
+        <div id="main-menu" class="screen active">
+            <div class="menu-container">
+                <h1 class="game-title">TERRITO</h1>
+                <p class="game-subtitle">Jeu de Stratégie Territoriale</p>
+                
+                <div class="menu-buttons">
+                    <button class="menu-btn" onclick="showGameSetup()">
+                        <span class="btn-icon">🎮</span>
+                        Nouvelle Partie
+                    </button>
+                    <button class="menu-btn" onclick="showOnlineMenu()">
+                        <span class="btn-icon">🌐</span>
+                        Jouer en Ligne
+                    </button>
+                    <button class="menu-btn" onclick="showRules()">
+                        <span class="btn-icon">📖</span>
+                        Règles du Jeu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration de Partie -->
+        <div id="game-setup" class="screen">
+            <div class="setup-container">
+                <h2>Configuration de la Partie</h2>
+                
+                <div class="setup-section">
+                    <label>Nombre de joueurs :</label>
+                    <div class="player-count-selector">
+                        <button class="count-btn" onclick="setPlayerCount(2)">2</button>
+                        <button class="count-btn active" onclick="setPlayerCount(3)">3</button>
+                        <button class="count-btn" onclick="setPlayerCount(4)">4</button>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <label>Mode de jeu :</label>
+                    <div class="game-mode-selector">
+                        <button class="mode-btn active" onclick="setGameMode('ai')">Contre IA</button>
+                        <button class="mode-btn" onclick="setGameMode('local')">Multijoueur Local</button>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <label>Difficulté IA :</label>
+                    <div class="difficulty-selector">
+                        <button class="diff-btn" onclick="setDifficulty('easy')">Facile</button>
+                        <button class="diff-btn active" onclick="setDifficulty('medium')">Moyen</button>
+                        <button class="diff-btn" onclick="setDifficulty('hard')">Difficile</button>
+                    </div>
+                </div>
+
+                <div class="setup-buttons">
+                    <button class="back-btn" onclick="showMainMenu()">Retour</button>
+                    <button class="start-btn" onclick="startGame()">Commencer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Multijoueur -->
+        <div id="online-menu" class="screen">
+            <div class="online-container">
+                <h2>Multijoueur en Ligne</h2>
+                
+                <div class="online-section">
+                    <button class="online-btn" onclick="createRoom()">
+                        <span class="btn-icon">➕</span>
+                        Créer une Partie
+                    </button>
+                    <button class="online-btn" onclick="showJoinRoom()">
+                        <span class="btn-icon">🔗</span>
+                        Rejoindre une Partie
+                    </button>
+                </div>
+
+                <div id="room-code-section" class="room-section hidden">
+                    <label>Code de la partie :</label>
+                    <input type="text" id="room-code" placeholder="Entrez le code">
+                    <button onclick="joinRoom()">Rejoindre</button>
+                </div>
+
+                <button class="back-btn" onclick="showMainMenu()">Retour</button>
+            </div>
+        </div>
+
+        <!-- Écran de Jeu -->
+        <div id="game-screen" class="screen">
+            <div class="game-container">
+                <!-- Interface de jeu -->
+                <div class="game-header">
+                    <div class="player-info">
+                        <div id="current-player" class="current-player">
+                            Tour du Joueur 1
+                        </div>
+                        <div class="game-controls">
+                            <button class="control-btn" onclick="pauseGame()">⏸️</button>
+                            <button class="control-btn" onclick="showMainMenu()">🏠</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-content">
+                    <!-- Plateau de jeu -->
+                    <div class="board-container">
+                        <div id="game-board" class="game-board"></div>
+                    </div>
+
+                    <!-- Interface joueur -->
+                    <div class="player-interface">
+                        <!-- Scores -->
+                        <div class="scores-section">
+                            <h3>Scores</h3>
+                            <div id="scores-container" class="scores-container"></div>
+                        </div>
+
+                        <!-- Tuiles du joueur -->
+                        <div class="tiles-section">
+                            <h3>Vos Tuiles</h3>
+                            <div id="player-tiles" class="player-tiles"></div>
+                        </div>
+
+                        <!-- Cartes pouvoir -->
+                        <div class="power-cards-section">
+                            <h3>Cartes Pouvoir</h3>
+                            <div id="power-cards" class="power-cards"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Règles du Jeu -->
+        <div id="rules-screen" class="screen">
+            <div class="rules-container">
+                <h2>Règles du Jeu</h2>
+                <div class="rules-content">
+                    <h3>Objectif</h3>
+                    <p>Contrôler le maximum de territoires sur le plateau 5x5 en plaçant stratégiquement vos tuiles.</p>
+                    
+                    <h3>Déroulement</h3>
+                    <ul>
+                        <li>Chaque joueur possède 10 tuiles numérotées de 1 à 10</li>
+                        <li>Chaque joueur a 2 cartes pouvoir spéciales</li>
+                        <li>À tour de rôle, placez une tuile sur une case libre</li>
+                        <li>Quand une tuile est placée à côté d'une tuile ennemie, un duel a lieu</li>
+                        <li>La valeur la plus haute gagne et prend le contrôle de la case</li>
+                        <li>En cas d'égalité, les deux tuiles sont neutralisées</li>
+                    </ul>
+
+                    <h3>Cartes Pouvoir</h3>
+                    <ul>
+                        <li><strong>Double Force :</strong> Double la valeur d'une tuile pour un duel</li>
+                        <li><strong>Échange :</strong> Échange deux tuiles sur le plateau</li>
+                    </ul>
+
+                    <h3>Victoire</h3>
+                    <p>Le joueur qui contrôle le plus de cases à la fin de la partie gagne.</p>
+                </div>
+                <button class="back-btn" onclick="showMainMenu()">Retour</button>
+            </div>
+        </div>
+
+        <!-- Écran de Fin -->
+        <div id="end-screen" class="screen">
+            <div class="end-container">
+                <h2 id="winner-text">Victoire !</h2>
+                <div id="final-scores" class="final-scores"></div>
+                <div class="end-buttons">
+                    <button class="menu-btn" onclick="startGame()">Rejouer</button>
+                    <button class="menu-btn" onclick="showMainMenu()">Menu Principal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications" class="notifications"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
